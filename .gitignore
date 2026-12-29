@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.DS_Store
+.vercel
+
+# Счёт собирается из src/data/order.json командой npm run invoice
+public/invoice-*.pdf
