@@ -1,19 +1,36 @@
 .sheet__top {
+  --hero: var(--working);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 372px;
   grid-template-rows: auto 1fr;
+  column-gap: 12px;
 }
 
+.sheet__top[data-stage='accepted'] {
+  --hero: var(--received);
+}
+
+.sheet__top[data-stage='decision'],
+.sheet__top[data-stage='agreed'] {
+  --hero: var(--your-turn);
+}
+
+.sheet__top[data-stage='shipped'] {
+  --hero: var(--done);
+}
+
+/* Обзор и этапы лежат на одном цветном поле */
 .overview {
-  padding: 40px var(--gutter) 32px;
+  padding: var(--gutter) var(--gutter) 28px;
+  border-radius: var(--panel) var(--panel) 0 0;
+  background: var(--hero);
 }
 
 .overview__headline {
-  max-width: 18em;
-  font-size: clamp(30px, 3.6vw, 44px);
+  font-size: clamp(30px, 3.8vw, 52px);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -24,8 +41,8 @@
 
 .overview__now {
   max-width: 34em;
-  margin-top: 14px;
-  font-size: 18px;
+  margin-top: 20px;
+  font-size: clamp(17px, 1.5vw, 20px);
 }
 
 .overview__reconsider {
@@ -36,48 +53,49 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 40px;
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
 .overview__reconsider + .overview__steps {
-  margin-top: 18px;
+  margin-top: 24px;
 }
 
 .overview__steps dt {
   margin-bottom: 4px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .overview__steps dd {
-  max-width: 24em;
+  max-width: 25em;
 }
 
 .overview__steps .is-required dt::before {
   content: '!';
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin-right: 8px;
   border-radius: 50%;
   background: var(--ink);
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1;
 }
 
 .notice {
+  width: fit-content;
   margin-bottom: 24px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--tint);
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--surface);
 }
 
 .decision {
-  margin-top: 28px;
-  padding: 26px 28px 28px;
-  border-radius: 4px;
+  margin-top: 32px;
+  padding: 30px;
+  border-radius: 20px;
   background: var(--ink);
   color: #fff;
 }
@@ -85,8 +103,8 @@
 .decision__options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 32px;
-  margin-top: 20px;
+  gap: 24px 28px;
+  margin-top: 22px;
 }
 
 .decision__options .button {
@@ -94,80 +112,142 @@
 }
 
 .decision__options p {
-  margin-top: 10px;
-  color: #d5dfe4;
+  margin-top: 12px;
+  color: #d3dde6;
   font-size: 15px;
 }
 
 .decision :focus-visible {
-  outline-color: #9cc3ff;
+  outline-color: #9cc6ff;
 }
 
 .payment {
+  display: flex;
+  flex-direction: column;
   grid-row: 1 / 3;
   grid-column: 2;
-  padding: 40px 32px;
-  border-left: 1px solid var(--line);
-  background: var(--tint);
+  align-items: flex-start;
+  padding: var(--gutter) 32px 32px;
+  border-radius: var(--panel);
+  background: var(--surface);
 }
 
 .payment__status {
   display: flex;
-  align-items: center;
   gap: 8px;
-  margin-top: 6px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 7px 16px 7px 10px;
+  border-radius: 20px;
+  background: var(--ground);
+  font-weight: 600;
+}
+
+/* Жёлтый только тогда, когда пора платить */
+.sheet__top[data-stage='agreed'] .payment__status--awaiting {
+  background: var(--your-turn);
 }
 
 .payment__status--paid {
-  color: var(--paid);
-  font-weight: 600;
+  background: var(--done);
 }
 
 .payment__total {
-  margin-top: 24px;
-  font-size: 38px;
+  margin-top: 36px;
+  font-family: var(--display);
+  font-size: clamp(34px, 3.1vw, 40px);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
+  word-spacing: 0.12em;
 }
 
 .payment__scope {
-  margin-top: 4px;
-  font-weight: 600;
+  margin-top: 8px;
+  font-weight: 700;
 }
 
 .payment__note {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .payment .button {
   width: 100%;
-  margin-top: 24px;
+  margin-top: 26px;
 }
 
 .payment__training {
-  margin-top: 10px;
+  margin-top: 14px;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
+/* Уголок счёта выглядывает снизу и занимает только свободное место карточки */
+.payment__paper {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  margin: 28px 0 -32px;
+  overflow: hidden;
+}
+
+.payment__paper div {
+  min-height: 420px;
+  padding: 22px;
+  border-radius: 14px 14px 0 0;
+  background:
+    repeating-linear-gradient(#c3d0d9 0 6px, transparent 6px 28px) 22px 66px / 52% 252px no-repeat,
+    repeating-linear-gradient(#c3d0d9 0 6px, transparent 6px 28px) calc(100% - 22px) 66px / 18% 252px no-repeat,
+    var(--ground);
+}
+
+.payment__paper div::before {
+  content: '';
+  display: block;
+  width: 34%;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.payment__paper--empty div {
+  border: 2px dashed #a9b8c3;
+  background: none;
+}
+
+.payment__paper--empty div::before {
+  background: #d3dde4;
+}
+
 @media (max-width: 960px) {
+  .payment__paper {
+    display: none;
+  }
+
   .sheet__top {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    row-gap: 12px;
   }
 
   .overview {
-    padding-block: 28px;
+    padding-block: 32px;
+    border-radius: var(--panel);
   }
 
   .payment {
     grid-row: auto;
     grid-column: auto;
     padding: 28px var(--gutter);
-    border-top: 1px solid var(--line);
-    border-left: 0;
+  }
+
+  .payment__total {
+    margin-top: 24px;
+  }
+
+  .payment .button {
+    margin-top: 24px;
   }
 }
 
@@ -177,9 +257,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .overview__steps {
+    margin-top: 28px;
+  }
+
   .decision {
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    border-radius: 0;
+    margin-inline: -8px;
+    padding: 24px 20px;
   }
 }

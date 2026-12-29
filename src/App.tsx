@@ -58,7 +58,7 @@ export function App() {
           <p>{order.payer.name}</p>
         </header>
 
-        <div className="sheet__top">
+        <div className="sheet__top" data-stage={stage}>
           <Overview
             order={order}
             state={state}

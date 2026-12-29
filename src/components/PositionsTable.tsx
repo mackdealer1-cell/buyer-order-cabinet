@@ -9,6 +9,7 @@ import {
   type PendingItem,
 } from '../domain/order';
 import type { Stage } from '../domain/status';
+import { FittingIcon } from './FittingIcon';
 
 interface Props {
   order: Order;
@@ -79,8 +80,11 @@ function RequestedCell({ item }: { item: OrderItem }) {
   return (
     <>
       <td role="cell" className="cell-id">
-        <span className="cell-label">Позиция </span>
-        {item.id}
+        <FittingIcon item={item} />
+        <span className="cell-number">
+          <span className="cell-label">Позиция </span>
+          {item.id}
+        </span>
       </td>
       <td role="cell" className="cell-requested">
         <span className="cell-label">Вы просили</span>
@@ -125,7 +129,9 @@ function MatchedRow({ item, offerLabel, shipped }: MatchedRowProps) {
       </td>
       <td role="cell" className="cell-shipping">
         <span className="cell-label">Отгрузка</span>
-        {shipped ? 'Отгружено' : item.shippingEta ? formatEta(item.shippingEta) : 'Срок уточняем'}
+        <span className="cell-eta">
+          {shipped ? 'Отгружено' : item.shippingEta ? formatEta(item.shippingEta) : 'Срок уточняем'}
+        </span>
       </td>
     </tr>
   );
@@ -139,7 +145,7 @@ interface PendingRowProps {
 function PendingRow({ item, stage }: PendingRowProps) {
   const view = pendingView(stage);
   return (
-    <tr role="row" className="is-pending">
+    <tr role="row" className="is-pending" data-stage={stage}>
       <RequestedCell item={item} />
       <td role="cell" className="cell-offer">
         <span className="cell-label">Статус</span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isDecision, isStage, resolveDecision, type Decision, type Stage } from './domain/status';
+import { withTransition } from './transition';
 
 const PARAM = 'state';
 
@@ -31,7 +32,12 @@ export function useStage(fallback: Stage): [StageView, (stage: Stage, decision?:
   const [view, setView] = useState(() => readView(fallback));
 
   useEffect(() => {
-    const syncFromHistory = () => setView(readView(fallback));
+    const syncFromHistory = (event: PopStateEvent) => {
+      const update = () => setView(readView(fallback));
+      // При жесте «назад» браузер уже показал свою анимацию, вторая не нужна.
+      if (event.hasUAVisualTransition) update();
+      else withTransition(update);
+    };
     window.addEventListener('popstate', syncFromHistory);
     return () => window.removeEventListener('popstate', syncFromHistory);
   }, [fallback]);
@@ -40,7 +46,7 @@ export function useStage(fallback: Stage): [StageView, (stage: Stage, decision?:
     (next: Stage, decision?: Decision) => {
       if (next === readView(fallback).stage) return;
       window.history.pushState(decision ? { decision } : null, '', stageHref(next));
-      setView(readView(fallback));
+      withTransition(() => setView(readView(fallback)));
     },
     [fallback],
   );

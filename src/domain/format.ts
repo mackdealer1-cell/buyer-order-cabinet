@@ -23,9 +23,9 @@ export function formatEta(eta: string): string {
   return eta.replace(/(\d)-(\d)/g, `$1${WORD_JOINER}–${WORD_JOINER}$2`).replace(/(\d) /g, `$1${NBSP}`);
 }
 
-/** Не даём числу оторваться от единицы: «3000 мм», «3 м». */
+/** Не даём числу оторваться от единицы, а углу от размера: «3000 мм», «DN110 45°». */
 export function formatProductName(name: string): string {
-  return name.replace(/(\d) (мм|м)(?![а-яё])/gi, `$1${NBSP}$2`);
+  return name.replace(/(\d) (мм|м)(?![а-яё])/gi, `$1${NBSP}$2`).replace(/ (\d+°)/g, `${NBSP}$1`);
 }
 
 const pluralRules = new Intl.PluralRules('ru-RU');

@@ -39,6 +39,9 @@ export function PaymentPanel({ order, state }: Props) {
           Сумма и счёт появятся здесь, когда подберём первые товары.
         </p>
       )}
+      <div className={total ? 'payment__paper' : 'payment__paper payment__paper--empty'} aria-hidden="true">
+        <div />
+      </div>
     </section>
   );
 }
