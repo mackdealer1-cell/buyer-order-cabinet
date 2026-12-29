@@ -7,31 +7,30 @@ interface Props {
   order: Order;
   state: OrderState;
   notice: string | null;
-  onUndo: () => void;
+  /** null, если пересматривать нечего. */
+  onReconsider: (() => void) | null;
   headlineRef: Ref<HTMLHeadingElement>;
   children?: ReactNode;
 }
 
-export function Overview({ order, state, notice, onUndo, headlineRef, children }: Props) {
+export function Overview({ order, state, notice, onReconsider, headlineRef, children }: Props) {
   const content = stageContent(order, state);
 
   return (
     <section className="overview" aria-label="Состояние заявки">
       <div role="status">
-        {notice && (
-          <p className="notice">
-            {notice}{' '}
-            <button type="button" className="link-button" onClick={onUndo}>
-              Изменить решение
-            </button>
-          </p>
-        )}
+        {notice && <p className="notice">{notice}</p>}
       </div>
 
       <h2 className="overview__headline" ref={headlineRef} tabIndex={-1}>
         {content.headline}
       </h2>
       <p className="overview__now">{content.now}</p>
+      {onReconsider && (
+        <button type="button" className="link-button overview__reconsider" onClick={onReconsider}>
+          Изменить решение
+        </button>
+      )}
 
       {children}
 

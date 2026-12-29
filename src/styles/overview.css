@@ -28,11 +28,19 @@
   font-size: 18px;
 }
 
+.overview__reconsider {
+  min-height: 44px;
+}
+
 .overview__steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 40px;
   margin-top: 32px;
+}
+
+.overview__reconsider + .overview__steps {
+  margin-top: 18px;
 }
 
 .overview__steps dt {

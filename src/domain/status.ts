@@ -53,7 +53,15 @@ export const TRANSITIONS: Record<Stage, Stage[]> = {
   shipped: [],
 };
 
+export function canMove(from: Stage, to: Stage): boolean {
+  return TRANSITIONS[from].includes(to);
+}
+
 export type Decision = 'proceedWithout' | 'keepSearching';
+
+export function isDecision(value: unknown): value is Decision {
+  return value === 'proceedWithout' || value === 'keepSearching';
+}
 
 export function resolveDecision(decision: Decision): Stage {
   return decision === 'proceedWithout' ? 'agreed' : 'matching';

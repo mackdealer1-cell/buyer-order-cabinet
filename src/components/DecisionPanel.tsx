@@ -1,3 +1,4 @@
+import { pendingWords } from '../domain/content';
 import { countPositions, formatMoney } from '../domain/format';
 import { isMatched, isPending, matchedTotalKopecks, type Order } from '../domain/order';
 import type { Decision } from '../domain/status';
@@ -8,15 +9,17 @@ interface Props {
 }
 
 export function DecisionPanel({ order, onDecide }: Props) {
-  const item = order.items.find(isPending);
-  if (!item) return null;
+  const pending = order.items.filter(isPending);
+  if (pending.length === 0) return null;
+
+  const words = pendingWords(pending);
 
   const matchedCount = order.items.filter(isMatched).length;
   const total = formatMoney(matchedTotalKopecks(order.items));
 
   return (
     <section className="decision" aria-labelledby="decision-title">
-      <h2 id="decision-title">Нужно ваше решение: что делать с позицией {item.id}?</h2>
+      <h2 id="decision-title">Нужно ваше решение: что делать {words.about}?</h2>
       <div className="decision__options">
         <div>
           <button
@@ -25,7 +28,7 @@ export function DecisionPanel({ order, onDecide }: Props) {
             aria-describedby="option-proceed"
             onClick={() => onDecide('proceedWithout')}
           >
-            Продолжить без неё
+            Продолжить {words.withoutThem}
           </button>
           <p id="option-proceed">
             В заказе останется {countPositions(matchedCount)}. Сумма {total} станет окончательной, счёт можно
@@ -42,7 +45,7 @@ export function DecisionPanel({ order, onDecide }: Props) {
             Искать дальше
           </button>
           <p id="option-search">
-            Вернём позицию в подбор. Когда товар найдётся, пока неизвестно. Сумма после этого вырастет.
+            Вернём {words.noun} в подбор. Когда товар найдётся, пока неизвестно. Сумма после этого вырастет.
           </p>
         </div>
       </div>

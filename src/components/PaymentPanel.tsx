@@ -32,7 +32,7 @@ export function PaymentPanel({ order, state }: Props) {
           >
             Скачать счёт, PDF
           </a>
-          <p className="payment__training">Счёт № {order.invoice.number} учебный, платить по нему нельзя.</p>
+          <p className="payment__training">Это прототип: счёт № {order.invoice.number} учебный, не для реальных платежей.</p>
         </>
       ) : (
         <p className="payment__note">

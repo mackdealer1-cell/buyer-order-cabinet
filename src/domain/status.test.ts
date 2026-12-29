@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { order, type Order } from './order';
 import {
   buildSteps,
+  canMove,
   resolveDecision,
   SCENARIOS,
   STAGES,
   stateFromOrder,
-  TRANSITIONS,
 } from './status';
 
 describe('исходное состояние', () => {
@@ -29,10 +29,18 @@ describe('переходы', () => {
   it('решение покупателя ведёт на разрешённый этап', () => {
     expect(resolveDecision('proceedWithout')).toBe('agreed');
     expect(resolveDecision('keepSearching')).toBe('matching');
-    expect(TRANSITIONS.decision).toEqual(expect.arrayContaining(['agreed', 'matching']));
+    expect(canMove('decision', 'agreed')).toBe(true);
+    expect(canMove('decision', 'matching')).toBe(true);
   });
 
-  it('к отгрузке заявка переходит только оплаченной', () => {
+  it('пересмотреть состав можно только до оплаты', () => {
+    expect(canMove('agreed', 'decision')).toBe(true);
+    expect(canMove('preparing', 'decision')).toBe(false);
+    expect(canMove('shipped', 'decision')).toBe(false);
+  });
+
+  it('к отгрузке ведёт только согласованный состав, и на этапах отгрузки счёт оплачен', () => {
+    expect(STAGES.filter((stage) => canMove(stage, 'preparing'))).toEqual(['agreed']);
     for (const stage of STAGES) {
       const { payment } = SCENARIOS[stage];
       if (stage === 'preparing' || stage === 'shipped') expect(payment).toBe('paid');

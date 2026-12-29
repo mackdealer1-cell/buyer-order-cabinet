@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { DecisionPanel } from './components/DecisionPanel';
 import { DemoPanel } from './components/DemoPanel';
 import { Overview } from './components/Overview';
@@ -7,51 +7,51 @@ import { PaymentPanel } from './components/PaymentPanel';
 import { PositionsTable } from './components/PositionsTable';
 import { ProgressPipe } from './components/ProgressPipe';
 import { decisionNotice } from './domain/content';
-import { order } from './domain/order';
+import { isPending, order } from './domain/order';
 import {
+  canMove,
   resolveDecision,
   SCENARIOS,
   STAGE_LABEL,
   stateFromOrder,
   type Decision,
-  type Stage,
 } from './domain/status';
 import { useStage } from './useStage';
 
 const initialState = stateFromOrder(order);
+const hasPending = order.items.some(isPending);
 
 export function App() {
-  const [stage, goTo] = useStage(initialState.stage);
-  const [decision, setDecision] = useState<Decision | null>(null);
+  const [{ stage, decision, fromUrl }, goTo] = useStage(initialState.stage);
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const state = SCENARIOS[stage];
+  const moveFocus = useRef(false);
+  const state = fromUrl ? SCENARIOS[stage] : initialState;
 
   useEffect(() => {
     document.title = `${STAGE_LABEL[stage]}: заявка № ${order.number}`;
+    // Нажатая кнопка исчезает вместе с этапом, поэтому переносим фокус на новый статус.
+    if (moveFocus.current) headlineRef.current?.focus();
+    moveFocus.current = false;
   }, [stage]);
 
-  // После выбора блок с кнопками исчезает, поэтому переносим фокус на новый статус.
-  useEffect(() => {
-    if (decision) headlineRef.current?.focus();
-  }, [decision]);
-
-  const showStage = (next: Stage) => {
-    setDecision(null);
-    goTo(next);
-  };
-
   const decide = (next: Decision) => {
-    goTo(resolveDecision(next));
-    setDecision(next);
+    const target = resolveDecision(next);
+    if (!canMove(stage, target)) return;
+    moveFocus.current = true;
+    goTo(target, next);
   };
 
-  // По кнопке «Назад» этап меняется без нас, тогда подтверждение уже не к месту.
-  const notice =
-    decision && resolveDecision(decision) === stage ? decisionNotice(order, decision) : null;
+  const reconsider = () => {
+    moveFocus.current = true;
+    goTo('decision');
+  };
+
+  // До оплаты состав можно пересмотреть, даже если страницу открыли заново.
+  const canReconsider = hasPending && (stage === 'agreed' || decision !== null);
 
   return (
     <>
-      <DemoPanel current={stage} onSelect={showStage} />
+      <DemoPanel current={stage} onSelect={(next) => goTo(next)} />
       <main className="sheet">
         <header className="sheet__head">
           <h1>Заявка № {order.number}</h1>
@@ -62,8 +62,8 @@ export function App() {
           <Overview
             order={order}
             state={state}
-            notice={notice}
-            onUndo={() => showStage('decision')}
+            notice={decision && decisionNotice(order, decision)}
+            onReconsider={canReconsider ? reconsider : null}
             headlineRef={headlineRef}
           >
             {stage === 'decision' && <DecisionPanel order={order} onDecide={decide} />}

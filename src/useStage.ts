@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isStage, type Stage } from './domain/status';
+import { isDecision, isStage, resolveDecision, type Decision, type Stage } from './domain/status';
 
 const PARAM = 'state';
 
@@ -7,25 +7,43 @@ export function stageHref(stage: Stage): string {
   return `?${PARAM}=${stage}`;
 }
 
-function readStage(fallback: Stage): Stage {
-  const value = new URLSearchParams(window.location.search).get(PARAM);
-  return isStage(value) ? value : fallback;
+export interface StageView {
+  stage: Stage;
+  /** Решение, которое привело на этот этап. Нужно, чтобы показать подтверждение. */
+  decision: Decision | null;
+  /** Этап выбран в адресе. Если нет, состояние целиком берётся из данных заявки. */
+  fromUrl: boolean;
 }
 
-/** Этап хранится в адресе: на любое состояние можно дать ссылку, кнопка «Назад» работает. */
-export function useStage(fallback: Stage): [Stage, (stage: Stage) => void] {
-  const [stage, setStage] = useState(() => readStage(fallback));
+function readView(fallback: Stage): StageView {
+  const value = new URLSearchParams(window.location.search).get(PARAM);
+  const stage = isStage(value) ? value : fallback;
+  const saved: unknown = window.history.state?.decision;
+  const decision = isDecision(saved) && resolveDecision(saved) === stage ? saved : null;
+  return { stage, decision, fromUrl: isStage(value) };
+}
+
+/**
+ * Этап хранится в адресе, решение покупателя рядом, в записи истории браузера.
+ * Поэтому на состояние можно дать ссылку, а «Назад» и обновление страницы показывают то же самое.
+ */
+export function useStage(fallback: Stage): [StageView, (stage: Stage, decision?: Decision) => void] {
+  const [view, setView] = useState(() => readView(fallback));
 
   useEffect(() => {
-    const syncFromUrl = () => setStage(readStage(fallback));
-    window.addEventListener('popstate', syncFromUrl);
-    return () => window.removeEventListener('popstate', syncFromUrl);
+    const syncFromHistory = () => setView(readView(fallback));
+    window.addEventListener('popstate', syncFromHistory);
+    return () => window.removeEventListener('popstate', syncFromHistory);
   }, [fallback]);
 
-  const goTo = useCallback((next: Stage) => {
-    window.history.pushState(null, '', stageHref(next));
-    setStage(next);
-  }, []);
+  const goTo = useCallback(
+    (next: Stage, decision?: Decision) => {
+      if (next === readView(fallback).stage) return;
+      window.history.pushState(decision ? { decision } : null, '', stageHref(next));
+      setView(readView(fallback));
+    },
+    [fallback],
+  );
 
-  return [stage, goTo];
+  return [view, goTo];
 }

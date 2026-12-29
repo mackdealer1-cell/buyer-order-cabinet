@@ -25,7 +25,8 @@ export function PositionsTable({ order, stage }: Props) {
   const matched = order.items.filter(isMatched);
   const pendingCount = order.items.length - matched.length;
   // После согласования это уже не предложение, а состав заказа.
-  const offerLabel = stage === 'matching' || stage === 'decision' ? 'Предлагаем' : 'В заказе';
+  const isAgreed = stage !== 'matching' && stage !== 'decision';
+  const offerLabel = isAgreed ? 'В заказе' : 'Предлагаем';
 
   return (
     <section className="positions" aria-labelledby="positions-title">
@@ -51,15 +52,17 @@ export function PositionsTable({ order, stage }: Props) {
             isMatched(item) ? (
               <MatchedRow key={item.id} item={item} offerLabel={offerLabel} shipped={stage === 'shipped'} />
             ) : (
-              <PendingRow key={item.id} item={item} offerLabel={offerLabel} stage={stage} />
+              <PendingRow key={item.id} item={item} stage={stage} />
             ),
           )}
         </tbody>
         <tfoot role="rowgroup">
           <tr role="row">
             <th role="rowheader" scope="row" colSpan={5}>
-              Итого за {countPositions(matched.length)} с ценой
-              {pendingCount > 0 && <span>Позиция без цены в сумму не входит</span>}
+              {isAgreed ? 'Итого за заказ, ' : 'Итого за '}
+              {countPositions(matched.length)}
+              {!isAgreed && pendingCount > 0 && ' с ценой'}
+              {!isAgreed && pendingCount > 0 && <span>Позиции без цены в сумму не входят</span>}
             </th>
             <td role="cell" className="num" colSpan={1}>
               {formatMoney(matchedTotalKopecks(order.items))}
@@ -130,17 +133,16 @@ function MatchedRow({ item, offerLabel, shipped }: MatchedRowProps) {
 
 interface PendingRowProps {
   item: PendingItem;
-  offerLabel: string;
   stage: Stage;
 }
 
-function PendingRow({ item, offerLabel, stage }: PendingRowProps) {
+function PendingRow({ item, stage }: PendingRowProps) {
   const view = pendingView(stage);
   return (
     <tr role="row" className="is-pending">
       <RequestedCell item={item} />
       <td role="cell" className="cell-offer">
-        <span className="cell-label">{offerLabel}</span>
+        <span className="cell-label">Статус</span>
         <strong>{view.title}</strong>
       </td>
       <QuantityCell item={item} />
