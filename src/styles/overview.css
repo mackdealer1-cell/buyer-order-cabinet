@@ -1,0 +1,177 @@
+.sheet__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  grid-template-rows: auto 1fr;
+}
+
+.overview {
+  padding: 40px var(--gutter) 32px;
+}
+
+.overview__headline {
+  max-width: 18em;
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Фокус сюда переносит скрипт, а не пользователь, поэтому рамка не нужна. */
+.overview__headline:focus {
+  outline: none;
+}
+
+.overview__now {
+  max-width: 34em;
+  margin-top: 14px;
+  font-size: 18px;
+}
+
+.overview__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 40px;
+  margin-top: 32px;
+}
+
+.overview__steps dt {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.overview__steps dd {
+  max-width: 24em;
+}
+
+.overview__steps .is-required dt::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.notice {
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--tint);
+}
+
+.decision {
+  margin-top: 28px;
+  padding: 26px 28px 28px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.decision__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+  margin-top: 20px;
+}
+
+.decision__options .button {
+  width: 100%;
+}
+
+.decision__options p {
+  margin-top: 10px;
+  color: #d5dfe4;
+  font-size: 15px;
+}
+
+.decision :focus-visible {
+  outline-color: #9cc3ff;
+}
+
+.payment {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  padding: 40px 32px;
+  border-left: 1px solid var(--line);
+  background: var(--tint);
+}
+
+.payment__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.payment__status--paid {
+  color: var(--paid);
+  font-weight: 600;
+}
+
+.payment__total {
+  margin-top: 24px;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.payment__scope {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.payment__note {
+  margin-top: 12px;
+}
+
+.payment .button {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.payment__training {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+@media (max-width: 960px) {
+  .sheet__top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .overview {
+    padding-block: 28px;
+  }
+
+  .payment {
+    grid-row: auto;
+    grid-column: auto;
+    padding: 28px var(--gutter);
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .overview__steps,
+  .decision__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decision {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    border-radius: 0;
+  }
+}

@@ -1,0 +1,157 @@
+:root {
+  --ink: #18262f;
+  --ink-soft: #4c5c66;
+  --ground: #e6ebee;
+  --sheet: #ffffff;
+  --tint: #f3f6f7;
+  --line: #cdd6db;
+  /* Цвет труб для наружной канализации */
+  --pipe: #c05c2b;
+  --paid: #1b6a55;
+  --focus: #1f5fbf;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  color: var(--ink);
+  background: var(--ground);
+  font-family: 'Golos Text Variable', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+dl,
+dd,
+ol {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sheet {
+  max-width: 1200px;
+  margin: 0 auto 64px;
+  background: var(--sheet);
+}
+
+.sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: space-between;
+  padding: 20px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet__head h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sheet__head p {
+  color: var(--ink-soft);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button--primary:hover {
+  background: #2c4250;
+}
+
+.button--light {
+  background: #fff;
+  color: var(--ink);
+}
+
+.button--light:hover {
+  background: #dfe7eb;
+}
+
+.button--outline {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+.button--outline:hover {
+  background: #2c4250;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.payer {
+  padding: 36px var(--gutter) 44px;
+  border-top: 1px solid var(--line);
+}
+
+.payer dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin-top: 16px;
+}
+
+.payer dt {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.payer dd {
+  overflow-wrap: anywhere;
+}
+
+.payer__note {
+  margin-top: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
